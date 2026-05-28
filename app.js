@@ -5,15 +5,29 @@ app.use(express.json()); // Parse JSON bodies
 let todos = [
   { id: 1, task: 'Learn Node.js', completed: false },
   { id: 2, task: 'Build CRUD API', completed: false },
+  { id: 3, task: 'post video', completed: true },
+  { id: 4, task: 'watch video', completed: false },
+  { id: 5, task: 'do assignments', completed: true },
 ];
 
-// GET All – Read
-app.get('/todos', (req, res) => {
-  res.status(200).json(todos); // Send array as JSON
+app.get('/todos/active', (req, res, next) => {
+  const activetodos = todos.filter(todo => todo.completed === false);
+  res.status(200).json(activetodos); // Send array as JSON
+  next();
 });
+
+
+// GET All – Read
+app.get('/todos/:id', (req, res) => {
+  const id = parseInt(req.params.id);
+  const todo = todos.find(todo => todo.id === id);
+  res.status(200).json(todo); // Send array as JSON
+});
+
 
 // POST New – Create
 app.post('/todos', (req, res) => {
+  if(!req.body.task) return res.status(400).json({error:'Task is required'});
   const newTodo = { id: todos.length + 1, ...req.body }; // Auto-ID
   todos.push(newTodo);
   res.status(201).json(newTodo); // Echo back
